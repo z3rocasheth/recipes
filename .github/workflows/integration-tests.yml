@@ -1,0 +1,33 @@
+name: Integration Tests (RPC Fork)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-tests:
+    name: 🧪 Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - uses: actions/setup-node@v3
+        with:
+          node-version: '16'
+          cache: 'yarn'
+      - name: Install yarn
+        uses: borales/actions-yarn@v4
+        with:
+          cmd: install
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+      - name: Run Anvil and fork test
+        uses: BerniWittmann/background-server-action@v1
+        env:
+          ZERO_X_PROXY_API_DOMAIN: ${{ secrets.ZERO_X_PROXY_API_DOMAIN }}
+          ZERO_X_API_KEY: ${{ secrets.ZERO_X_API_KEY }}
+          NETWORK_NAME: Ethereum
+        with:
+          command: yarn test-fork
+          start: ./run-anvil Ethereum https://api.fdi.network/rpc/alchemy/eth-mainnet --silent
